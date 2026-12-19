@@ -6,7 +6,10 @@
   "type": "module",
   "scripts": {
     "test": "node --test test/",
-    "validate": "node engine/validate.js"
+    "validate": "node engine/validate.js",
+    "docs": "uv run scripts/build_docs.py"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }

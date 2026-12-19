@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>network-term: симулятор мережевих утиліт</title>
+<style>
+  :root { --bg: #0f1419; --bg2: #171d24; --line: #2a323c; --fg: #d6dde5; --dim: #8592a0; --head: #f0f6fc; --accent: #58a6ff; --mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 28px 18px 48px; }
+  h1 { color: var(--head); font-size: 26px; margin: 0 0 6px; }
+  h2 { color: var(--head); font-size: 19px; margin: 32px 0 10px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+  .lead { color: var(--dim); margin: 0 0 20px; font-size: 17px; }
+  a { color: var(--accent); }
+  code, pre { font-family: var(--mono); font-size: 14px; }
+  code { background: #1d2633; color: #9fd3ff; padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-x: auto; color: var(--head); }
+  .try { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card { background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .card h3 { margin: 0 0 6px; color: var(--head); font-size: 17px; }
+  .card p { margin: 0 0 12px; color: var(--dim); font-size: 15px; }
+  .btn { display: inline-block; background: var(--accent); color: var(--bg); text-decoration: none; font-weight: 600; border-radius: 8px; padding: 9px 14px; margin: 0 8px 8px 0; }
+  .btn.ghost { background: none; color: var(--accent); border: 1px solid var(--line); }
+  .qr { display: flex; gap: 14px; align-items: center; }
+  .qr img { width: 132px; height: 132px; border-radius: 8px; flex: none; background: #fff; }
+  .qr p { margin: 0; }
+  ul { padding-left: 22px; }
+  li { margin-bottom: 4px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  td { border-top: 1px solid var(--line); padding: 6px 8px 6px 0; vertical-align: top; }
+  td:first-child { white-space: nowrap; }
+  .muted { color: var(--dim); }
+  @media (max-width: 640px) { .try { grid-template-columns: 1fr; } .qr img { width: 110px; height: 110px; } }
+</style>
+</head>
+<body>
+<main>
+<h1>network-term</h1>
+<p class="lead">Симулятор мережевих утиліт Linux у браузері для практичних занять з мереж. Студент працює в терміналі з віртуальною мережею: перевіряє зв'язок, шукає несправності, виправляє маршрути, сканує порти. Нічого не треба встановлювати, працює на телефоні й на комп'ютері.</p>
+
+<h2>Спробувати</h2>
+<div class="try">
+  <div class="card">
+    <h3>На комп'ютері</h3>
+    <p>Три колонки: завдання ліворуч, термінал посередині, довідка по командах праворуч.</p>
+    <a class="btn" href="demo/?id=demo">Відкрити демо</a>
+    <a class="btn ghost" href="phone.html">Як на телефоні</a>
+  </div>
+  <div class="card">
+    <h3>На телефоні</h3>
+    <div class="qr">
+      <img src="qr-demo.svg" alt="QR-код посилання на демо">
+      <p class="muted">Наведіть камеру на код або відкрийте <a href="demo/?id=demo">демо</a> у браузері телефона. Вкладки «Завдання», «Термінал», «Схема», «Звіт»; над терміналом смужка з поточним завданням.</p>
+    </div>
+  </div>
+</div>
+<p class="muted">Демо: тестове заняття з шістьма завданнями. Принтер у філії не відповідає, бо маршрутизатору філії бракує маршруту назад. На маршрутизаторі офісу є чужий маршрут, а з журналу видно, хто його додав. Також треба знайти небезпечну службу. Прогрес зберігається в браузері; почати спочатку можна кнопкою у вкладці «Звіт».</p>
+
+<h2>Команди</h2>
+<table>
+  <tr><td><code>ip a</code>, <code>ip r</code>, <code>ip link</code>, <code>ip neigh</code></td><td>адреси, маршрути (зокрема <code>ip route add/del/get</code>), інтерфейси і MTU, сусіди ARP</td></tr>
+  <tr><td><code>ping</code>, <code>traceroute</code>, <code>tracepath</code></td><td>зв'язок, шлях, MTU шляху; TTL, втрати і затримки каналів</td></tr>
+  <tr><td><code>ssh</code>, <code>exit</code></td><td>перехід на інший вузол мережі і назад, із записом у журнал вузла</td></tr>
+  <tr><td><code>cat</code>, <code>ls</code></td><td>журнали і файли налаштувань на вузлах</td></tr>
+  <tr><td><code>nmap</code>, <code>ss</code>, <code>nc</code>, <code>curl</code></td><td>пошук вузлів і відкритих портів, служби вузла, перевірка порту, запит до вебсервера</td></tr>
+  <tr><td><code>man</code>, <code>help</code></td><td>довідка українською з прикладами</td></tr>
+</table>
+<p class="muted">Вивід якомога ближчий до справжніх iproute2, iputils, nmap і curl, а помилки супроводжуються підказкою.</p>
+
+<h2>Як влаштовано</h2>
+<ul>
+  <li><b>Мережа задається даними</b>: вузли, інтерфейси й адреси, маршрути, канали із затримкою, втратами і MTU, служби з портами, файли, правила міжмережевого екрана. Див. <a href="https://github.com/vharitonsky/network-term/blob/main/lesson/network.yaml">приклад заняття</a> і <a href="engine/schema.json">JSON Schema</a>.</li>
+  <li><b>Ядро детерміноване</b>: однакові команди дають однаковий результат. Тому стан відновлюється з журналу команд, а журнал можна перевірити автоматично.</li>
+  <li><b>Кожен студент отримує свій варіант</b>: адреси залежать від номера варіанта, генератор створює окремий сценарій для кожного.</li>
+  <li><b>Ключі відповідей не публікуються</b>: вони лишаються в автора. Студент здає файл JSON з журналом команд і відповідями.</li>
+  <li><b>Схема мережі</b> малюється з тих самих даних і доповнюється тим, що студент знайшов командами.</li>
+</ul>
+
+<h2>Для викладача</h2>
+<pre>git clone https://github.com/vharitonsky/network-term
+cd network-term
+npm test                                    # тести ядра (Node 20+)
+uv run lesson/gen.py --id demo --n 7        # варіант N=7 → lesson/site/t/demo/
+uv run lesson/gen.py --roster roster.csv    # варіанти для групи (рядки: id,N)
+python3 -m http.server 8765                 # перегляд: http://127.0.0.1:8765/lesson/site/?id=demo
+uv run scripts/build_docs.py                # оновити цей сайт у docs/</pre>
+<p>Докладно: <a href="https://github.com/vharitonsky/network-term/blob/main/README.md">README</a> і <a href="https://github.com/vharitonsky/network-term/blob/main/SPEC.md">специфікація</a>.</p>
+</main>
+</body>
+</html>

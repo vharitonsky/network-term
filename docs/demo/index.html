@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<title>Тестове заняття: термінал</title>
+<link rel="stylesheet" href="../ui/term.css">
+</head>
+<body>
+<div id="app"><p style="padding:16px">Завантаження…</p></div>
+<script type="module">
+import { mount } from '../ui/term.js';
+
+const app = document.getElementById('app');
+const id = new URLSearchParams(location.search).get('id') ?? 'demo';
+if (!/^[a-z0-9_-]+$/.test(id)) {
+  app.textContent = 'Неправильне посилання: перевірте параметр id.';
+} else {
+  fetch(`t/${id}/scenario.json`, { cache: 'no-cache' })
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((sc) => mount(app, sc, { prefix: 'lesson' }))
+    .catch(() => { app.textContent = `Варіант «${id}» не знайдено. Перевірте посилання від викладача.`; });
+}
+</script>
+</body>
+</html>
