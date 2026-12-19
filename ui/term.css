@@ -1,0 +1,224 @@
+/* network-term: термінал для телефона і комп'ютера */
+:root {
+  --bg: #0f1419;
+  --bg2: #171d24;
+  --line: #2a323c;
+  --fg: #d6dde5;
+  --dim: #8592a0;
+  --prompt: #7ee787;
+  --host: #79c0ff;
+  --err: #ff8b8b;
+  --hint: #e3c27a;
+  --head: #f0f6fc;
+  --accent: #58a6ff;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace;
+  --fs: 14px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); }
+body { font: 15px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; overflow: hidden; }
+
+.nt { display: flex; flex-direction: column; height: var(--vvh, 100dvh); }
+
+/* Верхня смуга */
+.nt-top {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 8px; background: var(--bg2); border-bottom: 1px solid var(--line);
+  flex: none;
+}
+.nt-title { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
+.nt-tabs { display: flex; gap: 2px; flex: none; }
+.nt-tab, .nt-help-btn {
+  font: inherit; font-size: 14px; color: var(--dim); background: none;
+  border: 1px solid transparent; border-radius: 6px; padding: 5px 10px; cursor: pointer;
+}
+.nt-tab[aria-selected='true'] { color: var(--head); background: var(--bg); border-color: var(--line); }
+.nt-help-btn { color: var(--accent); font-weight: 700; padding: 5px 11px; border-color: var(--line); }
+.nt-help-btn[aria-expanded='true'] { background: var(--accent); color: var(--bg); }
+
+/* Основна частина: термінал + довідка */
+.nt-main { flex: 1; display: flex; min-height: 0; position: relative; }
+.nt-pane { flex: 1; min-width: 0; display: none; flex-direction: column; }
+.nt-pane.on { display: flex; }
+
+/* Термінал */
+.nt-out {
+  flex: 1; overflow-y: auto; overscroll-behavior: contain;
+  padding: 8px 10px 4px; font: var(--fs)/1.4 var(--mono);
+  white-space: pre-wrap; overflow-wrap: anywhere; -webkit-text-size-adjust: 100%;
+}
+.nt-out .cmd { color: var(--head); margin-top: 6px; }
+.nt-out .cmd:first-child { margin-top: 0; }
+.nt-out .p-user { color: var(--prompt); }
+.nt-out .p-host { color: var(--host); }
+.nt-out .err { color: var(--err); }
+.nt-out .hint { color: var(--hint); }
+.nt-out .head { color: var(--head); font-weight: 700; }
+.nt-out .welcome { color: var(--dim); }
+
+/* Смужка поточного завдання */
+.nt-strip { flex: none; background: var(--bg2); border-bottom: 1px solid var(--line); font-size: 14px; }
+.nt-strip-bar { display: flex; align-items: stretch; }
+.nt-strip-title {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; text-align: left;
+  font: inherit; color: var(--head); background: none; border: 0; padding: 7px 4px; cursor: pointer;
+}
+.nt-strip-n { color: var(--accent); font-weight: 700; flex: none; }
+.nt-strip-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.nt-strip-arrow { color: var(--dim); flex: none; }
+.nt-strip-nav {
+  flex: none; width: 40px; font: inherit; font-size: 22px; line-height: 1; color: var(--accent);
+  background: none; border: 0; cursor: pointer;
+}
+.nt-strip-nav:disabled { color: var(--line); cursor: default; }
+.nt-strip-body {
+  max-height: calc(var(--vvh, 100dvh) * 0.32); overflow-y: auto; overscroll-behavior: contain;
+  padding: 0 12px 8px; line-height: 1.45;
+}
+.nt-strip-body ol { margin: 0 0 6px; padding-left: 20px; }
+.nt-strip-body li { margin-bottom: 5px; }
+.nt-strip-body p { margin: 0 0 6px; }
+.nt-strip code { font-family: var(--mono); font-size: 13px; background: #1d2633; color: #9fd3ff; padding: 0 4px; border-radius: 3px; overflow-wrap: anywhere; }
+.nt-strip .nt-report { background: #1d2733; border-radius: 6px; padding: 6px 8px; }
+
+.nt-in {
+  flex: none; display: flex; align-items: center; gap: 0;
+  padding: 6px 10px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--bg2);
+  font: var(--fs)/1.4 var(--mono);
+}
+.nt-prompt { white-space: nowrap; flex: none; max-width: 55%; overflow: hidden; text-overflow: ellipsis; }
+.nt-prompt .p-user { color: var(--prompt); }
+.nt-prompt .p-host { color: var(--host); }
+.nt-input {
+  flex: 1; min-width: 0; font: inherit; font-size: max(16px, var(--fs)); /* 16px: iOS не збільшує сторінку */
+  color: var(--head); background: transparent; border: 0; outline: 0; padding: 4px 0 4px 6px; caret-color: var(--prompt);
+}
+
+/* Довідка */
+.nt-help {
+  flex: none; width: 340px; border-left: 1px solid var(--line); background: var(--bg2);
+  overflow-y: auto; overscroll-behavior: contain; padding: 8px 12px 16px; font-size: 14px;
+}
+.nt-help h2 { font-size: 15px; margin: 4px 0 8px; color: var(--head); }
+.nt-help .lead { color: var(--dim); margin: 0 0 10px; }
+.nt-help details { border-top: 1px solid var(--line); padding: 6px 0; }
+.nt-help summary { cursor: pointer; list-style: none; display: flex; gap: 8px; align-items: baseline; }
+.nt-help summary::-webkit-details-marker { display: none; }
+.nt-help summary code { color: var(--prompt); font: 600 14px var(--mono); flex: none; }
+.nt-help summary span { color: var(--dim); }
+.nt-help .syn, .nt-help .ex code { font: 13px/1.4 var(--mono); color: var(--head); white-space: pre-wrap; overflow-wrap: anywhere; }
+.nt-help .syn { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; margin: 6px 0; }
+.nt-help p { margin: 6px 0; }
+.nt-help .ex { margin: 4px 0; }
+.nt-help .ex span { color: var(--dim); display: block; padding-left: 12px; }
+.nt-help .opt code { color: var(--hint); font: 13px var(--mono); }
+
+/* Звіт і схема */
+.nt-doc { flex: 1; overflow-y: auto; padding: 12px 14px 24px; max-width: 760px; }
+.nt-doc h2 { font-size: 17px; margin: 0 0 8px; color: var(--head); }
+.nt-doc .muted { color: var(--dim); }
+.nt-doc h3 { font-size: 15px; margin: 18px 0 6px; color: var(--head); }
+.nt-doc p { line-height: 1.5; margin: 0 0 10px; }
+.nt-doc code { font-family: inherit; background: #1d2633; color: #9fd3ff; padding: 0 4px; border-radius: 3px; overflow-wrap: anywhere; }
+.nt-brief { border-left: 3px solid #3b6ea5; padding: 2px 0 2px 12px; margin: 8px 0 4px; }
+.nt-doc ul { margin: 0 0 10px; padding-left: 20px; line-height: 1.5; }
+.nt-doc ul li { margin-bottom: 3px; }
+.nt-card-task { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 4px; }
+.nt-card-task h3 { margin-top: 10px; }
+.nt-steps { padding-left: 22px; margin: 0 0 10px; }
+.nt-steps li { margin: 0 0 8px; line-height: 1.5; }
+.nt-report { background: #16202b; border-radius: 6px; padding: 8px 10px; }
+.nt-card-task details { margin: 4px 0 6px; }
+.nt-card-task summary { color: var(--dim); cursor: pointer; font-size: 13px; }
+.nt-doc .nt-btn { margin-top: 6px; }
+.nt-hint { color: var(--dim); font-size: 13px; margin-top: 3px; }
+.nt-task { margin: 14px 0; }
+.nt-task label { display: block; margin-bottom: 6px; color: var(--head); }
+.nt-task textarea {
+  width: 100%; min-height: 84px; resize: vertical; font: 15px/1.4 system-ui, sans-serif;
+  color: var(--fg); background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; padding: 8px;
+}
+.nt-btn {
+  font: inherit; color: var(--bg); background: var(--accent); border: 0; border-radius: 8px;
+  padding: 9px 14px; cursor: pointer; margin: 6px 8px 0 0;
+}
+.nt-btn.ghost { color: var(--fg); background: var(--bg2); border: 1px solid var(--line); }
+
+/* Вузький екран: довідка висувається поверх виводу, рядок введення лишається видимим */
+@media (max-width: 899px) {
+  .nt-help {
+    position: absolute; top: 0; right: 0; bottom: var(--inbar, 48px); width: min(92%, 420px); z-index: 5;
+    box-shadow: -8px 0 24px rgb(0 0 0 / 0.45); transform: translateX(105%); transition: transform 0.18s ease-out;
+  }
+  .nt-help.open { transform: none; }
+  .nt-title { font-size: 13px; }
+}
+@media (min-width: 900px) {
+  .nt-help-btn { display: none; }
+  .nt-help { display: block; }
+  .nt-help.hidden-wide { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .nt-help { transition: none; } }
+
+/* Комп'ютер: завдання ліворуч, термінал посередині, довідка праворуч */
+.nt-brief-box > summary { cursor: pointer; color: var(--accent); font-weight: 600; margin: 4px 0; }
+.nt-next { display: none; }
+.nt.wide .nt-tab[data-tab='task'] { display: none; }
+.nt.wide .nt-strip { display: none; }
+.nt.wide .nt-pane[data-pane='task'] {
+  display: flex; flex: none; width: clamp(340px, 28vw, 460px); order: -1;
+  border-right: 1px solid var(--line); background: var(--bg2);
+}
+.nt.wide .nt-pane[data-pane='task'] .nt-doc { max-width: none; padding-top: 10px; }
+.nt.wide .nt-pane[data-pane='task'] h2 { font-size: 16px; }
+.nt.wide .nt-card-task { margin-top: 10px; padding-top: 0; }
+.nt.wide .nt-card-task h3 { cursor: pointer; color: var(--dim); margin: 8px 0 4px; }
+.nt.wide .nt-card-task.cur h3 { color: var(--head); cursor: default; }
+.nt.wide .nt-card-task.cur h3::before { content: '▶ '; color: var(--accent); font-size: 12px; }
+.nt.wide .nt-card-task:not(.cur) > :not(h3) { display: none; }
+.nt.wide .nt-card-task .nt-btn:not(.nt-next) { display: none; }
+.nt.wide .nt-next { display: inline-block; }
+.nt.wide .nt-report { background: #1d2733; }
+.nt.wide .nt-doc code { background: #232e3c; }
+.nt.wide .nt-help { width: 320px; }
+
+/* Схема */
+.nt-mapbox { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.nt-map-note { margin: 0; padding: 8px 12px; color: var(--dim); font-size: 13px; border-bottom: 1px solid var(--line); flex: none; }
+.nt-map { position: relative; flex: 1; min-height: 160px; }
+.nt-svg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.nt-svg:active { cursor: grabbing; }
+.nt-svg .edge { stroke: #4a5664; stroke-width: 2; }
+.nt-svg .edge.seg { stroke-dasharray: none; stroke: #3d4753; }
+.nt-svg .hub circle { fill: #4a5664; }
+.nt-svg text { paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+.nt-svg .end { fill: var(--dim); font: 9px var(--mono); }
+.nt-svg .pfx { fill: var(--hint); font: 9px var(--mono); }
+.nt-svg .pfx-bg { fill: var(--bg); stroke: var(--line); }
+.nt-svg .ic > :not(.ln) { fill: var(--bg2); stroke: #6e7b8a; stroke-width: 2; }
+.nt-svg .ic .ln { fill: none; stroke: #6e7b8a; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.nt-svg .ic-router > :not(.ln), .nt-svg .ic-router .ln { stroke: var(--host); }
+.nt-svg .ic-cloud > * { stroke: var(--accent); }
+.nt-svg .ic-server > :not(.ln), .nt-svg .ic-server .ln { stroke: #d2a8ff; }
+.nt-svg .halo { fill: transparent; stroke: none; }
+.nt-svg .node { cursor: pointer; outline: none; }
+.nt-svg .node.current .halo { stroke: var(--prompt); stroke-width: 2; stroke-dasharray: 4 3; }
+.nt-svg .node.sel .halo, .nt-svg .node:focus-visible .halo { fill: rgb(88 166 255 / 0.15); stroke: var(--accent); stroke-width: 2; }
+.nt-svg .name { fill: var(--head); font: 600 11px system-ui, sans-serif; }
+.nt-svg .addr { fill: var(--dim); font: 9.5px var(--mono); }
+.nt-map-tools { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.nt-zoom {
+  width: 36px; height: 36px; font: 600 18px system-ui, sans-serif; color: var(--fg); background: var(--bg2);
+  border: 1px solid var(--line); border-radius: 8px; cursor: pointer;
+}
+.nt-card {
+  flex: none; max-height: 42%; overflow-y: auto; border-top: 1px solid var(--line); background: var(--bg2);
+  padding: 8px 14px 12px; font-size: 14px;
+}
+.nt-card h3 { margin: 2px 0 6px; font-size: 15px; color: var(--head); }
+.nt-card h3 span { color: var(--dim); font-weight: 400; font-size: 13px; }
+.nt-card p { margin: 4px 0; }
+.nt-card .muted { color: var(--dim); }
+.nt-card ul { margin: 2px 0 6px; padding-left: 18px; }
+.nt-card code { font: 13px var(--mono); color: var(--prompt); }

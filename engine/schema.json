@@ -1,0 +1,631 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "network-term/schema.json",
+  "title": "Сценарій network-term (шаблон YAML або згенерований JSON)",
+  "description": "Структура для підказок редактора. Логічні перевірки (адреси в мережах, досяжність шлюзів) робить engine/validate.js. У шаблоні числа можна записувати виразами \"{20+N}\".",
+  "type": "object",
+  "required": [
+    "schema",
+    "start",
+    "nodes"
+  ],
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "title": {
+      "type": "string"
+    },
+    "student": {
+      "type": "string"
+    },
+    "seed": {
+      "type": "string"
+    },
+    "start": {
+      "type": "string",
+      "description": "вузол, з якого студент починає"
+    },
+    "nodes": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/link"
+      }
+    },
+    "filters": {
+      "type": "object",
+      "description": "правила фільтрації за вузлами: список (політика accept) або {policy, rules}",
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/rule"
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "policy": {
+                "enum": [
+                  "accept",
+                  "drop"
+                ],
+                "description": "для вхідних і транзитних пакетів"
+              },
+              "rules": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/rule"
+                }
+              },
+              "output_policy": {
+                "enum": [
+                  "accept",
+                  "drop"
+                ],
+                "description": "для власних пакетів вузла (типово accept)"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "dns": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "map": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "enum": [
+            "full",
+            "discovered",
+            "none"
+          ]
+        },
+        "known": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "pos": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string",
+            "description": "пояснення: абзаци через порожній рядок, рядки з «- » стають списком, `код` у зворотних лапках"
+          },
+          "hint": {
+            "type": "string",
+            "description": "підказка, розгортається під завданням"
+          },
+          "title": {
+            "type": "string",
+            "description": "коротка назва завдання"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "кроки по черзі, з командами"
+          },
+          "report": {
+            "type": "string",
+            "description": "що записати у звіт; підпис поля у вкладці «Звіт»"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "commands": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "обмежити перелік команд заняття"
+    },
+    "key": {
+      "type": "object",
+      "description": "лише в шаблоні: генератор переносить у ключ, на сайт не потрапляє"
+    },
+    "brief": {
+      "type": "string",
+      "description": "опис ситуації для вкладки «Завдання»; абзаци через порожній рядок, `код` у зворотних лапках"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "num": {
+      "type": [
+        "integer",
+        "string"
+      ]
+    },
+    "node": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "host",
+            "router",
+            "server",
+            "switch",
+            "cloud"
+          ]
+        },
+        "hostname": {
+          "type": "string"
+        },
+        "os": {
+          "enum": [
+            "linux",
+            "windows",
+            "ios"
+          ]
+        },
+        "user": {
+          "type": "string"
+        },
+        "login": {
+          "type": "boolean",
+          "description": "на вузол можна зайти через ssh"
+        },
+        "ifaces": {
+          "type": "object",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "description": "a.b.c.d/маска"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "addr": {
+                    "type": "string"
+                  },
+                  "mtu": {
+                    "$ref": "#/$defs/num"
+                  },
+                  "up": {
+                    "type": "boolean"
+                  },
+                  "mac": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "enum": [
+                      "ether",
+                      "tunnel"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "routes": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 3,
+                "items": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "description": "[мережа|default, шлюз, інтерфейс]"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "dst"
+                ],
+                "properties": {
+                  "dst": {
+                    "type": "string"
+                  },
+                  "via": {
+                    "type": "string"
+                  },
+                  "dev": {
+                    "type": "string"
+                  },
+                  "metric": {
+                    "$ref": "#/$defs/num"
+                  },
+                  "proto": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "services": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "port"
+            ],
+            "properties": {
+              "port": {
+                "$ref": "#/$defs/num"
+              },
+              "proto": {
+                "enum": [
+                  "tcp",
+                  "udp"
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "banner": {
+                "type": "string"
+              },
+              "listen": {
+                "type": "string"
+              },
+              "http": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "integer"
+                  },
+                  "headers": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "body": {
+                    "type": "string"
+                  },
+                  "body_bytes": {
+                    "type": "integer",
+                    "description": "розмір сторінки; великий розмір перевіряє MTU шляху (curl без -I)"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "process": {
+                "type": "string",
+                "description": "назва програми для ss -p (типово за службою: sshd, nginx…)"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "files": {
+          "type": "object",
+          "description": "шлях -> вміст; у шаблоні {from: файл у lesson/files/}",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "from"
+                ],
+                "properties": {
+                  "from": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "forward": {
+          "type": "boolean",
+          "description": "пересилає чужі пакети (типово так для router і cloud)"
+        },
+        "ttl": {
+          "type": "integer",
+          "description": "початковий TTL відповідей (типово за os: linux 64, windows 128, ios 255)"
+        },
+        "extra_ms": {
+          "type": "number",
+          "description": "для cloud: затримка інтернету до віддаленого вузла (типово 15)"
+        },
+        "icon": {
+          "enum": [
+            "host",
+            "router",
+            "switch",
+            "server",
+            "cloud",
+            "printer",
+            "laptop",
+            "phone",
+            "ap",
+            "camera"
+          ],
+          "description": "значок на схемі, якщо відрізняється від kind (наприклад, printer для принтера)"
+        },
+        "internet_services": {
+          "type": "array",
+          "description": "для cloud: служби віддалених вузлів інтернету (типово 80 і 443)",
+          "items": {
+            "type": "object",
+            "required": [
+              "port"
+            ],
+            "properties": {
+              "port": {
+                "$ref": "#/$defs/num"
+              },
+              "proto": {
+                "enum": [
+                  "tcp",
+                  "udp"
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "banner": {
+                "type": "string"
+              },
+              "listen": {
+                "type": "string"
+              },
+              "http": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "integer"
+                  },
+                  "headers": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "body": {
+                    "type": "string"
+                  },
+                  "body_bytes": {
+                    "type": "integer",
+                    "description": "розмір сторінки; великий розмір перевіряє MTU шляху (curl без -I)"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "process": {
+                "type": "string",
+                "description": "назва програми для ss -p (типово за службою: sshd, nginx…)"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "link": {
+      "oneOf": [
+        {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "string"
+          },
+          "description": "[вузол.інтерфейс, вузол.інтерфейс]"
+        },
+        {
+          "type": "object",
+          "required": [
+            "a",
+            "b"
+          ],
+          "properties": {
+            "a": {
+              "type": "string"
+            },
+            "b": {
+              "type": "string"
+            },
+            "delay_ms": {
+              "$ref": "#/$defs/num"
+            },
+            "jitter_ms": {
+              "$ref": "#/$defs/num"
+            },
+            "loss": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "rule": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "enum": [
+            "accept",
+            "drop",
+            "reject"
+          ]
+        },
+        "chain": {
+          "oneOf": [
+            {
+              "enum": [
+                "input",
+                "forward",
+                "output"
+              ]
+            },
+            {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "input",
+                  "forward",
+                  "output"
+                ]
+              }
+            }
+          ],
+          "description": "без chain: input і forward"
+        },
+        "proto": {
+          "enum": [
+            "tcp",
+            "udp",
+            "icmp",
+            "any"
+          ]
+        },
+        "src": {
+          "type": "string"
+        },
+        "dst": {
+          "type": "string"
+        },
+        "src_port": {
+          "oneOf": [
+            {
+              "type": [
+                "integer",
+                "string"
+              ]
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              }
+            }
+          ]
+        },
+        "dst_port": {
+          "oneOf": [
+            {
+              "type": [
+                "integer",
+                "string"
+              ]
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              }
+            }
+          ]
+        },
+        "in": {
+          "type": "string"
+        },
+        "out": {
+          "type": "string"
+        },
+        "icmp_type": {
+          "enum": [
+            "echo-request",
+            "echo-reply",
+            "dest-unreachable",
+            "frag-needed",
+            "time-exceeded",
+            "port-unreachable"
+          ]
+        },
+        "state": {
+          "oneOf": [
+            {
+              "enum": [
+                "new",
+                "established",
+                "related"
+              ]
+            },
+            {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "new",
+                  "established",
+                  "related"
+                ]
+              }
+            }
+          ]
+        },
+        "log": {
+          "type": [
+            "boolean",
+            "string"
+          ],
+          "description": "писати спрацювання в /var/log/firewall.log; рядок задає префікс"
+        },
+        "comment": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

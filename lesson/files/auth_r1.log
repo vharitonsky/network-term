@@ -1,0 +1,4 @@
+Mar  2 03:{10+N}:41 r1 sshd[2211]: Accepted password for admin from 192.168.10.{100+N} port 5{10+N}22 ssh2
+Mar  2 03:{11+N}:05 r1 sudo:    admin : COMMAND=/usr/sbin/ip route add 172.16.{N}.0/26 via 192.168.10.{100+N}
+Mar  2 03:{12+N}:17 r1 sshd[2211]: Disconnected from user admin 192.168.10.{100+N}
+Mar  2 09:02:13 r1 sshd[2390]: Accepted publickey for admin from 192.168.10.{20+N} port 50412 ssh2

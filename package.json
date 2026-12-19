@@ -1,0 +1,12 @@
+{
+  "name": "network-term",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Браузерний симулятор мережевих утиліт для практичних занять",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/",
+    "validate": "node engine/validate.js"
+  },
+  "engines": { "node": ">=20" }
+}
